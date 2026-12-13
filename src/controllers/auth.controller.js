@@ -136,9 +136,21 @@ export const login = async (req, res)=>{
 };//Fin de login
 
 export const logout = (req, res) =>{
-    res.cookie("token", "", {
-        expires: new Date(0),
-    });
+    //Para borrar la cookie hay que usar las mismas opciones con las que se creó,
+    //si no, el navegador ignora el borrado (front y back en dominios distintos)
+    if (process.env.ENVIRONMENT=="local"){
+        res.cookie("token", "", {
+            expires: new Date(0),
+            sameSite: 'lax',
+        });
+    } else {
+        res.cookie("token", "", {
+            expires: new Date(0),
+            sameSite: 'none',
+            secure: true,
+            httpOnly: true,
+        });
+    }
     return res.sendStatus(200);
 }
 
